@@ -40,7 +40,17 @@ jobs:
           extra-packages: any::urlchecker
       - name: Check every URL in DESCRIPTION, Rd, vignettes and CITATION
         run: |
-          res <- as.data.frame(urlchecker::url_check("."))
+          # urlchecker 2.0.0 stops on any flagged URL unless told not to
+          # (fail = TRUE, its new default), which threw before the timeouts
+          # below could be told apart from the rest: on 2026-12-16 one 5 s
+          # timeout reaching www.clarin.si failed the job. Ask for the table
+          # back wherever the argument exists; an older urlchecker returns it
+          # anyway.
+          args <- list(".")
+          if ("fail" %in% names(formals(urlchecker::url_check))) {
+            args$fail <- FALSE
+          }
+          res <- as.data.frame(do.call(urlchecker::url_check, args))
           print(res)
 
           # A URL that has moved or gone is ours to fix. A host that failed to

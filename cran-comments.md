@@ -71,41 +71,48 @@ run that has happened for this version.*
 ## R CMD check results
 
 The package's own result is the same everywhere: **0 errors, 0 warnings and
-one NOTE**, from the incoming feasibility check, saying "Days since last
-update: 4", since 0.6.0 was published on 2026-11-05. The rest of what this
-host reports is the host: no `qpdf` (a WARNING), no HTML Tidy, an
-unverifiable system clock, and the CLARIN.SI URL discussed below, which R
-itself marks "Status without verification: OK". Each local run is of the
-0.7.0 tarball with `NOT_CRAN` unset and the remote incoming checks on. The
-R 4.4.1 run was repeated on the tarball built from commit 1602753, which
-carries the pre-submission repairs, with the same result; the other three
-are of a tarball that differs from it only in the wording of NEWS.md and
-of one help page.
+no NOTE of its own**. Each check run as CRAN runs it, short of CRAN's spell
+check of DESCRIPTION, reports Status OK: the three `cran-mode` jobs on
+GitHub Actions (Windows R-devel and R 4.6.2, macOS R 4.6.2). Where that
+spell check runs, on CRAN and win-builder, the incoming feasibility check
+names two correctly spelt words of DESCRIPTION (below). November's
+days-since-update NOTE has aged out. The rest of what this host reports is
+the host: no `qpdf` (a WARNING), no HTML Tidy, an unverifiable system clock,
+and on R 4.1.0 alone four DOIs its URL check cannot follow (below). Each
+local run is of the 0.7.0 tarball built from commit 01c9578, with
+`NOT_CRAN` unset and the remote incoming checks on; the commit after it,
+2c3eb11, changes only `.github/`, which the tarball does not carry.
 
-* **R 4.4.1 on Linux** (x86_64, an AMD EPYC 7702): Status 1 WARNING, 3
-  NOTEs. The WARNING (`qpdf`) and two NOTEs (the clock, HTML Tidy) are this
-  host's; the third NOTE is the incoming one, holding the days since the
-  update and the URL. Tests: 0 failures, 66 skipped (see the skip
-  inventory). The PDF reference manual builds, which only this local run
-  checks.
+* **R 4.4.1 on Linux** (x86_64, an AMD EPYC 7702): Status 1 WARNING, 2
+  NOTEs, all three this host's: `qpdf`, the clock and HTML Tidy. Tests: 0
+  failures, 66 skipped (see the skip inventory). The PDF reference manual
+  builds, which only this local run checks.
 * **The same under `LC_ALL=C`**: the same result. Tests: 0 failures, 68
   skipped, the 66 above and two that read the session's encoding and stand
   down outside UTF-8: a glyph as a column name, and the fold compared with
   `tolower()`.
 * **R 4.1.0**, the declared minimum: Status 1 WARNING, 3 NOTEs: `qpdf`, the
-  clock, the incoming NOTE, and `spelling` not installed in that library,
-  which `_R_CHECK_FORCE_SUGGESTS_=false` lets through. Tests: 0 failures, 66
-  skipped.
+  clock, `spelling` and `emoji` not installed in that library (which
+  `_R_CHECK_FORCE_SUGGESTS_=false` lets through), and the incoming NOTE,
+  which lists four ACM DOIs on `?emoji_skin_tone`, `?emoji_a11y_check` and
+  `?emoji_retone` as 403 Forbidden. R 4.1's URL check follows a DOI to the
+  publisher, and dl.acm.org refuses automated requests. All four DOIs are
+  registered (the doi.org handle API answers `responseCode: 1` for each),
+  and R 4.4.1, R 4.6.0 and the `cran-mode` jobs, which ask that API, report
+  no URL at all. Tests: 0 failures, 68 skipped, the 66 and two that need
+  `emoji`.
 * **R 4.6.0**, with `forcats`, `igraph`, `ISOcodes` and `spelling` absent,
   so the check runs without four of its Suggests as some CRAN flavours do:
-  Status 2 NOTEs, the incoming NOTE and HTML Tidy. Tests: 0 failures, 67
-  skipped, the 66 and one that needs `ISOcodes`.
-* **GitHub Actions, commit 1602753**: all 13 jobs pass. The ten that check
-  with `NOT_CRAN` set report Status OK, and the three `cran-mode` jobs
-  (Windows R-devel and R 4.6.2, macOS R 4.6.2) report 1 NOTE each, the days
-  since the last update and nothing else. The `cran-budget` job timed the
-  CRAN-mode suite at 52.2 s, under its 82.5 s ceiling, with no block over a
-  second.
+  Status 1 NOTE, HTML Tidy. Tests: 0 failures, 67 skipped, the 66 and one
+  that needs `ISOcodes`.
+* **GitHub Actions, commit 01c9578**: all 13 jobs pass. The ten that check
+  with `NOT_CRAN` set report Status OK, and so do the three `cran-mode`
+  jobs (Windows R-devel 2026-12-15 r91103 and R 4.6.2, macOS R 4.6.2),
+  with no NOTE. The `cran-budget` job timed the CRAN-mode suite at 38.7 s,
+  under its 82.5 s ceiling, with no block over a second.
+* **URLs**: every URL in DESCRIPTION, the help pages, the vignettes and
+  CITATION answered on 2026-12-16, checked with urlchecker 2.0.0, which
+  sends CRAN's user agent and ignores the status codes CRAN ignores.
 
 * **Spelling**: `spelling::spell_check_package()` reports 0 unknown words
   across the help pages, the four vignettes, README.md and NEWS.md, with the
@@ -119,8 +126,8 @@ of one help page.
   words left are spelt correctly: Kopf is the first author of the OASST2
   paper, and shortcodes is the usual name for codes such as `:smile:`. The
   same check, run here with R's own function and the GNU aspell English
-  dictionaries, reports those two and nothing else on the current
-  DESCRIPTION.
+  dictionaries on 2026-12-16, reports those two and nothing else on the
+  current DESCRIPTION.
 
 ## The skip inventory
 
@@ -269,32 +276,29 @@ inventory above).
 
 Windows and macOS, in CRAN mode: the `cran-mode` job runs
 `R CMD check --as-cran` with `NOT_CRAN` unset on GitHub's runners, as
-win-builder and the macOS builder do. On commit 1602753 the tests took 83 s
-on windows-latest with R-devel (2026-11-08 r90859), 86 s with R 4.6.2 and
-45 s on macos-latest (arm64, R 4.6.2); the vignettes 20, 20 and 14 s; the
-whole check 260, 253 and 169 s, of which the incoming feasibility check,
-reaching CRAN over the network, took 64, 57 and 44 s; with 0 failures and
+win-builder and the macOS builder do. On commit 01c9578 the tests took 87 s
+on windows-latest with R-devel (2026-12-15 r91103), 71 s with R 4.6.2 and
+78 s on macos-latest (arm64, R 4.6.2); the vignettes 20, 17 and 24 s; the
+whole check 238, 204 and 239 s, of which the incoming feasibility check,
+reaching CRAN over the network, took 32, 36 and 42 s; with 0 failures and
 69, 69 and 71 tests skipped. CRAN's own check times for 0.6.0, read on
-2026-11-09, are 452 s on r-devel-windows-x86_64, 516 s on
-r-release-windows-x86_64 and 397 s on r-oldrel-windows-x86_64, 116 s on
-r-release-macos-arm64 and 674 s on r-release-macos-x86_64. All three jobs
-gave one NOTE, from the incoming feasibility check: the days since the
-last update. Their first run, on a1d1dd4, had also asked for the OASST2
-paper to be cited by its arXiv DOI, which DESCRIPTION has done since.
-The macOS builder checked the 6fbe954 tarball twice on 2026-11-08. One run
-asked for R-release and one for R-devel, and it ran both on its
-r-release-macosx-arm64 setup (R 4.6.1 patched, macOS 26.6, an Apple M1):
-Status OK with no NOTE, the tests 28 s, the vignettes 14 and 13 s, and the
-whole check 86 and 68 s of wall clock, against CRAN's 116 s for 0.6.0 on the
-same flavour. win-builder checked the same tarball on 2026-11-07 with R-devel
-(2026-11-06 r90845) and R 4.6.2: the tests 79 and 73 s, the vignettes 20 and
-19 s, and the whole check 192 s on each, well under CRAN's Windows figures
-above. Each gave one NOTE, from the incoming feasibility check: the days
-since the last update, and the four words of DESCRIPTION discussed under the
-check results. Since that tarball the package has changed by that wording
-and by the pre-submission repairs NEWS.md lists, so both builders check the
-final tarball again before it is submitted; the `cran-mode` jobs have
-checked every commit in between.
+2026-12-16, are 473 s on r-devel-windows-x86_64, 476 s on
+r-release-windows-x86_64 and 584 s on r-oldrel-windows-x86_64, 116 s on
+r-release-macos-arm64 and 672 s on r-release-macos-x86_64. All three jobs
+report Status OK. The macOS builder checked the 6fbe954 tarball twice on
+2026-11-08. One run asked for R-release and one for R-devel, and it ran
+both on its r-release-macosx-arm64 setup (R 4.6.1 patched, macOS 26.6, an
+Apple M1): Status OK with no NOTE, the tests 28 s, the vignettes 14 and
+13 s, and the whole check 86 and 68 s of wall clock, against CRAN's 116 s
+for 0.6.0 on the same flavour. win-builder checked the same tarball on
+2026-11-07 with R-devel (2026-11-06 r90845) and R 4.6.2: the tests 79 and
+73 s, the vignettes 20 and 19 s, and the whole check 192 s on each, well
+under CRAN's Windows figures above. Each gave one NOTE, from the incoming
+feasibility check: the days since the last update, and the four words of
+DESCRIPTION discussed under the check results. Since that tarball the
+package has changed by that wording and by the repairs of two
+pre-submission reviews, of 2026-11-09 and 2026-12-16, and the `cran-mode`
+jobs have checked every commit in between, the final one included.
 
 ## Downstream dependencies
 
