@@ -2,7 +2,7 @@
 
 This is a **feature release**. The current CRAN version is 0.6.0, published
 on 2026-11-05. Its check page reported OK on all 13 flavours when read on
-2026-11-09, so nothing there asks for an early fix, and this submission
+2026-12-16, so nothing there asks for an early fix, and this submission
 waits out the interval CRAN asks between updates of an established package.
 NEWS.md gives every change with a worked example.
 
@@ -186,25 +186,25 @@ string. It is recorded because it is inherent to emoji data
 rather than a defect, and because the figure should be verifiable rather than
 asserted.
 
-## The one URL note, and what it is not
+## The URL a checking host may report
 
+With the remote incoming checks on, `R CMD check --as-cran` reported no URL
+on 2026-12-16. Earlier runs on our machine reported one:
 `?emoji_sentiment_lexicon` links to <https://hdl.handle.net/11356/1048>, the
-canonical CLARIN.SI handle for the Emoji Sentiment Ranking data. It is the only
-URL `R CMD check --as-cran` reports with remote checks enabled, and only on our
-machine.
+canonical CLARIN.SI handle for the Emoji Sentiment Ranking data, and our host
+could not verify the certificate of the third-party CLARIN.SI host the handle
+redirects to.
 
-The documented URL itself is healthy, which is the part that matters: it
-returns `HTTP/2 302` with
-`location: https://www.clarin.si/repository/xmlui/handle/11356/1048`. What the
-checker cannot reach is that redirect target, a third-party CLARIN.SI host,
-rather than `hdl.handle.net` or anything the package controls.
+Should a checking host report it again, the documented URL itself is healthy,
+which is the part that matters: it returns `HTTP/2 302` with
+`location: https://www.clarin.si/repository/xmlui/handle/11356/1048`. A
+report would be about that redirect target, a third-party host, rather than
+`hdl.handle.net` or anything the package controls.
 
 So we make no claim about the target's current availability: it is not ours to
 make. The claim is narrower and checkable. The URL the package documents
-resolves and redirects correctly, and the note describes a third-party host
-reached only by following that redirect. A checking host that can reach
-CLARIN.SI reports nothing. We keep the canonical handle rather than a mirror,
-because it is the citable identifier the data is published under.
+resolves and redirects correctly. We keep the canonical handle rather than a
+mirror, because it is the citable identifier the data is published under.
 
 ## Detection figures, carried forward
 
@@ -251,13 +251,15 @@ attributed:
 0.6.0's tests took 219 to 237 s of CPU on CRAN's x86_64 flavours, and the
 whole check 680 s on r-release-macos-x86_64. 0.7.0 holds the suite to a
 budget. Run as CRAN runs it, on byte-compiled installs on one core of an AMD
-EPYC 7702 on Linux, the 0.7.0 suite takes a median 58.4 s of CPU (58.1
-to 64.3 s) where 0.6.0's takes 155.4 s: 2.65 times less, 95% CI 2.64 to
-2.68, over 12 paired, interleaved runs of the two with a warm-up pair
-discarded, and 2.44 times in the worst pair (Wilcoxon signed-rank
-p = 0.00049). That is the suite of this submission, regression tests for
-the pre-submission repairs included; the same design gave 55.0 s and 2.83
-times less on 2026-11-08, before them. No test block takes a second. A
+EPYC 7702 on Linux, the 0.7.0 suite takes a median 56.6 s of CPU (56.4
+to 57.0 s) where 0.6.0's, from its CRAN tarball, takes 153.8 s: 2.72 times
+less, 95% CI 2.70 to 2.73, over 12 paired, interleaved runs of the two on
+2026-12-16 with a warm-up pair discarded, and 2.69 times in the worst pair
+(Wilcoxon signed-rank p = 0.00049). That is the suite of this submission,
+the regression tests of both pre-submission reviews included; the same
+design gave 58.4 s (2.65 times) on 2026-11-09 and 55.0 s (2.83 times) on
+2026-11-08, on other nodes and before some of those tests. No test block
+takes a second. A
 `cran-budget` job in CI fails over 82.5 s, 1.5 times the median of five
 runs of it at the release commit (52.7, 55.0, 55.0, 56.7 and 57.2 s elapsed
 on GitHub's ubuntu-latest), or over 1 s for any one block. The exhaustive
@@ -297,7 +299,7 @@ checked every commit in between.
 ## Downstream dependencies
 
 There are no reverse dependencies. Verified against a live CRAN index
-(25,529 packages on 2026-11-09, which list tidyEmoji at 0.6.0) with
+(25,903 packages on 2026-12-16, which list tidyEmoji at 0.6.0) with
 `tools::package_dependencies("tidyEmoji", db = available.packages(),
 reverse = TRUE, which = c("Depends", "Imports", "LinkingTo", "Suggests",
 "Enhances"))`, which returns none. Re-run this against a live index before

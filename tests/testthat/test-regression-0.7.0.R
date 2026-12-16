@@ -2275,3 +2275,64 @@ test_that("the corrected help pages describe what the verbs do", {
                                      ".emoji_polarity_flip",
                                      ".emoji_incongruent")]))))
 })
+
+test_that("emoji_features() reads material set aside as text, as emoji_runs() does", {
+  s <- cp(0x1F600)
+  p <- cp(0x1F389)
+  d <- data.frame(text = c(
+    paste0(s, cp(0x2605, 0xFE0F), p),           # an unlisted symbol (D6)
+    paste0(s, cp(0x2605), p),                   # the same, bare
+    paste0(s, cp(0x1F3FB)),                     # a swatch the face cannot take
+    paste0(s, cp(0x1F1FD)),                     # a lone regional indicator
+    cp(0x1F431, 0x200D, 0x1F4BB),               # split ZWJ sequence: one unit
+    cp(0x1F9D9, 0x1F3FB, 0x200D, 0x2640, 0x200D, 0x1F1FD)))  # a part, then
+  f <- emoji_features(d, text)                  # a joiner and an indicator
+  expect_identical(f$.row_number, c(1L, 1L, 2L, 2L, 3L, 4L, 5L, 5L, 6L))
+  # 0.7.0 before this: "emoji" beside the selector pair, the swatch, the
+  # indicator and the split sequence's trailing joiner, where the bare star
+  # was "punct", emoji_runs() split there, and no emoji came next
+  expect_identical(f$.emoji_next, c("punct", "none", "punct", "none",
+                                    "punct", "punct", "emoji", "none",
+                                    "punct"))
+  expect_identical(f$.emoji_prev, c("none", "punct", "none", "punct",
+                                    "none", "none", "none", "emoji", "none"))
+  expect_identical(f$.emoji_run, c(1L, 2L, 1L, 2L, 1L, 1L, 1L, 1L, 1L))
+})
+
+test_that("emoji_retone() to default leaves no tone a stray swatch could make", {
+  # men holding hands in dark tone, then a light swatch that cannot attach
+  # to a tone: taking the dark tone out made the swatch the pair's tone
+  pair <- cp(0x1F46C, 0x1F3FF)
+  d <- data.frame(text = c(paste0(pair, cp(0x1F3FB), "1"),
+                           paste0(cp(0x1F44D, 0x1F3FD), cp(0x1F3FB, 0x1F3FC)),
+                           paste("ok", cp(0x1F44D, 0x1F3FD), cp(0x1F3FB))))
+  r <- emoji_retone(d, text)
+  # 0.7.0 before this: U+1F46C U+1F3FB "1", a pair in light tone
+  expect_identical(r$text, c(paste0(cp(0x1F46C), "1"), cp(0x1F44D),
+                             paste("ok", cp(0x1F44D), cp(0x1F3FB))))
+  expect_identical(emoji_skin_tone(r, text)$.emoji_n_modified, c(0L, 0L, 0L))
+  # a swatch with a space before it still stands alone, and is left alone
+  expect_identical(emoji_skin_tone(r, text)$.emoji_n_orphan_modifiers,
+                   c(0L, 0L, 1L))
+  # nothing new is counted: the swatches were no emoji of the input
+  expect_identical(r$.emoji_n_retoned, c(1L, 1L, 1L))
+  # every other tone ends a toned spelling in a tone, which no swatch joins
+  lit <- emoji_retone(d, text, tone = "light")
+  expect_identical(emoji_skin_tone(lit, text)$.emoji_n_orphan_modifiers,
+                   c(1L, 2L, 1L))
+})
+
+test_that("a text ending in an unlisted symbol does not end in an emoji (D6)", {
+  s <- cp(0x1F600)
+  d <- data.frame(text = c(paste("great", s, cp(0x2605, 0xFE0F)),
+                           paste("great", s, cp(0x2605)),
+                           paste("great", s, cp(0x1F3FB)),
+                           paste("great", s)),
+                  sc = 0.9)
+  fin <- emoji_incongruity(d, text, sc, where = "final", scale = "none")
+  # 0.7.0 before this: the face scored as final beside the star with its
+  # selector, and not beside the bare star; a swatch is still no text
+  expect_identical(fin$.emoji_n_scored, c(NA, NA, 1L, 1L))
+  expect_identical(lengths(tidyEmoji:::.emoji_final_glyphs(d$text)),
+                   c(0L, 0L, 1L, 1L))
+})

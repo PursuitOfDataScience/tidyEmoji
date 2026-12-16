@@ -39,11 +39,17 @@
 # The run is walked over every span, the components and stray indicators D1
 # and D2 set aside included, and only the emoji in it are returned. A swatch
 # is not an emoji, but it is not text either, so "great U+1F600 U+1F3FB" still
-# ends in the grinning face.
+# ends in the grinning face. An unlisted symbol with U+FE0F (D6) is the text
+# it is without the selector, as emoji_ratio() reads it, so it is walked as
+# text: "great U+1F600 U+2605 U+FE0F" scored the face as final where
+# "great U+1F600 U+2605" scored nothing, for one invisible code point.
 .emoji_final_glyphs <- function(v, presentation = "emoji") {
   sp <- .emoji_spans(v, presentation)
   lapply(seq_along(v), function(i) {
     m <- sp$locs[[i]]
+    if (!is.null(m) && !is.null(sp$kinds[[i]])) {
+      m <- m[sp$kinds[[i]] != .emoji_kind_unlisted, , drop = FALSE]
+    }
     if (is.null(m) || nrow(m) == 0L) return(character(0))
     s <- v[[i]]
     # gaps[i] is the text between glyph i - 1 and glyph i; gaps[n + 1] the

@@ -2152,8 +2152,11 @@ test_that("the declared R minimum is one the package can actually be installed o
   # the installed dependencies actually declare, which is the promise.
   skip_on_cran()
   r_floor <- function(p) {
-    d <- tryCatch(utils::packageDescription(p), error = function(e) NULL)
-    if (is.null(d)) return(NULL)
+    # packageDescription() answers NA, with a warning, for a package that is
+    # not installed, rather than failing
+    d <- suppressWarnings(tryCatch(utils::packageDescription(p),
+                                   error = function(e) NULL))
+    if (!inherits(d, "packageDescription")) return(NULL)
     txt <- paste(stats::na.omit(c(d$Depends, d$Imports)), collapse = ", ")
     m <- regmatches(txt, regexpr("R \\(>=[^)]*\\)", txt))
     if (!length(m)) return(NULL)
@@ -2162,7 +2165,14 @@ test_that("the declared R minimum is one the package can actually be installed o
   declared <- r_floor("tidyEmoji")
   expect_false(is.null(declared))
 
-  hard <- c("dplyr", "emoji", "lifecycle", "rlang", "tibble", "tidyr")
+  # the hard dependencies are what DESCRIPTION imports, read from it: a list
+  # written here kept {emoji} after it left Imports in 0.7.0, and failed
+  # wherever {emoji} was not installed
+  imports <- utils::packageDescription("tidyEmoji")$Imports
+  hard <- trimws(sub("[(].*", "", strsplit(imports, ",", fixed = TRUE)[[1L]]))
+  hard <- hard[nzchar(hard)]
+  expect_true(all(c("dplyr", "rlang", "tibble", "tidyr") %in% hard))
+  expect_false("emoji" %in% hard)
   floors <- unlist(lapply(hard, r_floor))
   skip_if(length(floors) == 0L, "no dependency declares an R floor")
 

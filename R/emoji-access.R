@@ -173,6 +173,38 @@ emoji_runs <- function(data, text, sep = c("whitespace", "adjacent"),
 }
 
 
+# The spans of each row whose characters are an emoji to a neighbour: every
+# occurrence that counts, and a ZWJ sequence that counts as its parts from
+# its first part to its last, the joiners between them included, since
+# emoji_runs() reads those parts as one run. Not the material .emoji_spans()
+# sets aside, an orphan swatch, a stray regional indicator or an unlisted
+# symbol with U+FE0F, nor what a split sequence holds outside its parts (a
+# trailing joiner and indicator): no verb counts those, and emoji_runs()
+# splits a run at them, yet "U+1F600 U+2605 U+FE0F" was "emoji" next to the
+# face where the bare star was "punct", for one invisible code point.
+.emoji_neighbour_spans <- function(sp) {
+  out <- sp$locs
+  for (i in which(lengths(sp$kinds) > 0L)) {
+    m <- sp$locs[[i]]
+    k <- sp$kinds[[i]]
+    keep <- m[k <= 2L, , drop = FALSE]
+    six <- which(k == .emoji_kind_unrecommended)
+    p <- sp$parts[[i]]
+    if (length(six) && !is.null(p) && nrow(p)) {
+      inner <- lapply(six, function(j) {
+        q <- p[p[, "start"] >= m[j, "start"] & p[, "end"] <= m[j, "end"], ,
+               drop = FALSE]
+        # a sequence with no catalogued part in it is no emoji at all
+        if (!nrow(q)) return(NULL)
+        cbind(start = min(q[, "start"]), end = max(q[, "end"]))
+      })
+      keep <- do.call(rbind, c(list(keep), inner))
+    }
+    out[[i]] <- keep
+  }
+  out
+}
+
 # What is next to an occurrence, on one side: the nearest thing that is not
 # white space, as "word", "emoji", "punct" or "none", and whether white space
 # stands between.
@@ -259,11 +291,15 @@ emoji_runs <- function(data, text, sep = c("whitespace", "adjacent"),
 #' @details
 #' A "word" is Unicode letters and numbers, and punctuation is anything else
 #' that is not white space or an emoji, so nothing here depends on the
-#' session's locale. `.emoji_intraword` marks an emoji with a letter or number
-#' directly on both sides, `h` emoji `ow`: in ordinary text a strong cue that
-#' the emoji stands for a word or a syllable, and the signature of the "Emoji
-#' Attack" on language-model judges (Wei et al. 2025), which splits words
-#' with emoji to throw off their tokenisation.
+#' session's locale. Emoji material that is not an emoji, an orphan skin-tone
+#' swatch, a regional indicator that spells no flag or a symbol the catalogue
+#' does not list followed by `U+FE0F`, is punctuation here: no verb counts
+#' it, and [emoji_runs()] splits a run at it. `.emoji_intraword` marks an
+#' emoji with a letter or number directly on both sides, `h` emoji `ow`: in
+#' ordinary text a strong cue that the emoji stands for a word or a
+#' syllable, and the signature of the "Emoji Attack" on language-model
+#' judges (Wei et al. 2025), which splits words with emoji to throw off
+#' their tokenisation.
 #'
 #' @inheritParams emoji_summary
 #' @return A tibble with one row per emoji occurrence, carrying the columns of
@@ -298,7 +334,7 @@ emoji_features <- function(data, text, presentation = "emoji") {
   fr <- .emoji_run_frame(v, presentation, "whitespace")
   o <- fr$occ
   w <- fr$text
-  all_spans <- fr$sp$locs
+  all_spans <- .emoji_neighbour_spans(fr$sp)
   prev <- .emoji_neighbour(w, o$row, o$start, o$end, all_spans, "prev")
   nxt <- .emoji_neighbour(w, o$row, o$start, o$end, all_spans, "next")
   # each occurrence's relative position, counting every emoji as one

@@ -52,7 +52,8 @@
 library(dplyr)
 library(tidyr)
 
-stopifnot(requireNamespace("emoji", quietly = TRUE))
+# {emoji} is needed only to take the snapshot again (TIDYEMOJI_SNAPSHOT=true,
+# below); the rebuild itself reads the committed snapshot and runs without it.
 
 latest_url <- "https://www.unicode.org/Public/emoji/latest/emoji-test.txt"
 input <- Sys.getenv("TIDYEMOJI_EMOJI_TEST",

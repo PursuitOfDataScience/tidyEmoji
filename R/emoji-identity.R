@@ -639,7 +639,10 @@ emoji_gender <- function(data, text, presentation = "emoji") {
 #' there is none, the occurrence is left as it was and counted in
 #' `.emoji_n_unretonable`; on the Emoji 18.0 catalogue that never happens. A
 #' swatch standing alone is left alone, and so is every emoji that cannot
-#' take a tone. The column is rewritten in place, as [emoji_sanitize()] does.
+#' take a tone, with one exception under `"default"`: a swatch written
+#' straight after an emoji whose tone is taken out would join the bare emoji
+#' as its tone, so it goes too, and the result carries no tone. The column
+#' is rewritten in place, as [emoji_sanitize()] does.
 #'
 #' @inheritParams emoji_summary
 #' @param tone The tone to write: `"default"` (no tone, the default),
@@ -675,6 +678,7 @@ emoji_retone <- function(data, text, tone = "default",
   id <- .emoji_identity()
   retoned <- unretonable <- integer(n)
   rewritten <- v
+  touched <- integer(0)
   for (i in which(vapply(locs, nrow, integer(1)) > 0L)) {
     m <- locs[[i]]
     g <- .emoji_slice(m, v[[i]])
@@ -691,7 +695,35 @@ emoji_retone <- function(data, text, tone = "default",
     if (any(swap)) {
       rpl <- ifelse(swap, target, NA_character_)
       rewritten[[i]] <- .emoji_replace_in_order(v[[i]], m, g, rpl)
+      touched <- c(touched, i)
     }
+  }
+  # Taking a tone out hands the bare base to whatever stands after it, and a
+  # swatch standing alone straight after the emoji becomes its tone: men
+  # holding hands in dark tone, then a stray light swatch (U+1F46C U+1F3FF
+  # U+1F3FB), came out as men holding hands in light tone, a tone the verb
+  # was asked to take out. Only "default" can do this: every other target
+  # ends in a tone or in something that takes none, and no swatch joins
+  # either. So the rows it rewrote are read again until no emoji in them
+  # carries a tone, the joined swatch going with the tone it became; every
+  # pass deletes at least one, so the loop ends. Nothing new is counted: the
+  # swatch was no emoji of the input.
+  while (tone == "default" && length(touched)) {
+    again <- .emoji_locations(rewritten[touched], presentation)
+    still <- integer(0)
+    for (j in seq_along(touched)) {
+      m <- again[[j]]
+      if (!nrow(m)) next
+      i <- touched[[j]]
+      g <- .emoji_slice(m, rewritten[[i]])
+      w <- .emoji_identity_lookup(g)
+      swap <- w$modifiable %in% TRUE & !w$tone %in% "default" & !is.na(w$base)
+      if (!any(swap)) next
+      rewritten[[i]] <- .emoji_replace_in_order(
+        rewritten[[i]], m, g, ifelse(swap, w$base, NA_character_))
+      still <- c(still, i)
+    }
+    touched <- still
   }
   rewritten[was_na] <- NA_character_
   out <- .emoji_as_tibble(data)

@@ -79,7 +79,10 @@ copies <- lapply(arms, function(t) emoji_retone(d, text, tone = t))
 there is none, the occurrence is left as it was and counted in
 \code{.emoji_n_unretonable}; on the Emoji 18.0 catalogue that never happens. A
 swatch standing alone is left alone, and so is every emoji that cannot
-take a tone. The column is rewritten in place, as \code{\link[=emoji_sanitize]{emoji_sanitize()}} does.
+take a tone, with one exception under \code{"default"}: a swatch written
+straight after an emoji whose tone is taken out would join the bare emoji
+as its tone, so it goes too, and the result carries no tone. The column
+is rewritten in place, as \code{\link[=emoji_sanitize]{emoji_sanitize()}} does.
 }
 \examples{
 d <- data.frame(text = c("thanks \U0001f44d\U0001f3fd",

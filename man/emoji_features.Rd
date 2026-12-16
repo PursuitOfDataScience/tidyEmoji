@@ -72,11 +72,15 @@ The Unicode group, the cue that helped that classifier most, is a column.
 \details{
 A "word" is Unicode letters and numbers, and punctuation is anything else
 that is not white space or an emoji, so nothing here depends on the
-session's locale. \code{.emoji_intraword} marks an emoji with a letter or number
-directly on both sides, \code{h} emoji \code{ow}: in ordinary text a strong cue that
-the emoji stands for a word or a syllable, and the signature of the "Emoji
-Attack" on language-model judges (Wei et al. 2025), which splits words
-with emoji to throw off their tokenisation.
+session's locale. Emoji material that is not an emoji, an orphan skin-tone
+swatch, a regional indicator that spells no flag or a symbol the catalogue
+does not list followed by \code{U+FE0F}, is punctuation here: no verb counts
+it, and \code{\link[=emoji_runs]{emoji_runs()}} splits a run at it. \code{.emoji_intraword} marks an
+emoji with a letter or number directly on both sides, \code{h} emoji \code{ow}: in
+ordinary text a strong cue that the emoji stands for a word or a
+syllable, and the signature of the "Emoji Attack" on language-model
+judges (Wei et al. 2025), which splits words with emoji to throw off
+their tokenisation.
 }
 \examples{
 d <- data.frame(text = "h\U0001f600ow are you \U0001f600")
