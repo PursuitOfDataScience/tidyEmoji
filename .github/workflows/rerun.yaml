@@ -132,6 +132,16 @@ jobs:
                  }'
           }
 
+          # A newer gh (2.10x) refuses to print a response that is not JSON and
+          # holds terminal escape sequences, as every coloured R log does,
+          # unless asked to: the logs then came back empty, and every failure
+          # read as real, a URL timeout included (2026-12-16). An older gh has
+          # no such flag and prints the log anyway, so ask only where it exists.
+          logflag=()
+          if gh api --help 2>/dev/null | grep -q -- '--allow-escape-sequences'; then
+            logflag=(--allow-escape-sequences)
+          fi
+
           [[ $RUN_ID =~ ^[0-9]+$ ]] || { echo "::error::run_id must be a number"; exit 1; }
 
           meta=$(api "repos/$GH_REPO/actions/runs/$RUN_ID" \
@@ -161,7 +171,8 @@ jobs:
           while IFS=$'\t' read -r job_id job step; do
             notes=$(api "repos/$GH_REPO/check-runs/$job_id/annotations?per_page=100" \
               --jq '.[] | select(.annotation_level == "failure") | .message') || notes=
-            log=$(api "repos/$GH_REPO/actions/jobs/$job_id/logs") || log=
+            log=$(api ${logflag[@]+"${logflag[@]}"} \
+                    "repos/$GH_REPO/actions/jobs/$job_id/logs") || log=
             evidence=$(printf '%s\n%s\n' "$notes" "$(window <<<"$log")")
             if hit=$(grep -a -m1 -i -E -e "$REAL" <<<"$evidence"); then
               kind=real
