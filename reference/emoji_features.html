@@ -130,11 +130,15 @@ grouped.</p>
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>A "word" is Unicode letters and numbers, and punctuation is anything else
 that is not white space or an emoji, so nothing here depends on the
-session's locale. <code>.emoji_intraword</code> marks an emoji with a letter or number
-directly on both sides, <code>h</code> emoji <code>ow</code>: in ordinary text a strong cue that
-the emoji stands for a word or a syllable, and the signature of the "Emoji
-Attack" on language-model judges (Wei et al. 2025), which splits words
-with emoji to throw off their tokenisation.</p>
+session's locale. Emoji material that is not an emoji, an orphan skin-tone
+swatch, a regional indicator that spells no flag or a symbol the catalogue
+does not list followed by <code>U+FE0F</code>, is punctuation here: no verb counts
+it, and <code><a href="emoji_runs.html">emoji_runs()</a></code> splits a run at it. <code>.emoji_intraword</code> marks an
+emoji with a letter or number directly on both sides, <code>h</code> emoji <code>ow</code>: in
+ordinary text a strong cue that the emoji stands for a word or a
+syllable, and the signature of the "Emoji Attack" on language-model
+judges (Wei et al. 2025), which splits words with emoji to throw off
+their tokenisation.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>

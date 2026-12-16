@@ -128,7 +128,10 @@ design:</p>
 there is none, the occurrence is left as it was and counted in
 <code>.emoji_n_unretonable</code>; on the Emoji 18.0 catalogue that never happens. A
 swatch standing alone is left alone, and so is every emoji that cannot
-take a tone. The column is rewritten in place, as <code><a href="emoji_sanitize.html">emoji_sanitize()</a></code> does.</p>
+take a tone, with one exception under <code>"default"</code>: a swatch written
+straight after an emoji whose tone is taken out would join the bare emoji
+as its tone, so it goes too, and the result carries no tone. The column
+is rewritten in place, as <code><a href="emoji_sanitize.html">emoji_sanitize()</a></code> does.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>

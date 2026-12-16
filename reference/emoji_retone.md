@@ -95,7 +95,10 @@ catalogue instead. A paired design:
 Where there is none, the occurrence is left as it was and counted in
 `.emoji_n_unretonable`; on the Emoji 18.0 catalogue that never happens.
 A swatch standing alone is left alone, and so is every emoji that cannot
-take a tone. The column is rewritten in place, as
+take a tone, with one exception under `"default"`: a swatch written
+straight after an emoji whose tone is taken out would join the bare
+emoji as its tone, so it goes too, and the result carries no tone. The
+column is rewritten in place, as
 [`emoji_sanitize()`](https://pursuitofdatascience.github.io/tidyEmoji/reference/emoji_sanitize.md)
 does.
 

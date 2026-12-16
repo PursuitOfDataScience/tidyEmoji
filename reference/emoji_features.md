@@ -89,7 +89,12 @@ directly on that side), `.emoji_intraword`, `.emoji_run` and
 
 A "word" is Unicode letters and numbers, and punctuation is anything
 else that is not white space or an emoji, so nothing here depends on the
-session's locale. `.emoji_intraword` marks an emoji with a letter or
+session's locale. Emoji material that is not an emoji, an orphan
+skin-tone swatch, a regional indicator that spells no flag or a symbol
+the catalogue does not list followed by `U+FE0F`, is punctuation here:
+no verb counts it, and
+[`emoji_runs()`](https://pursuitofdatascience.github.io/tidyEmoji/reference/emoji_runs.md)
+splits a run at it. `.emoji_intraword` marks an emoji with a letter or
 number directly on both sides, `h` emoji `ow`: in ordinary text a strong
 cue that the emoji stands for a word or a syllable, and the signature of
 the "Emoji Attack" on language-model judges (Wei et al. 2025), which

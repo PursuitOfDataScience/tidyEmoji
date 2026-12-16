@@ -95,9 +95,11 @@ so the difference can be explained from the output.
   the verbs that rewrite text treat them as before.
   [`emoji_ratio()`](https://pursuitofdatascience.github.io/tidyEmoji/reference/emoji_ratio.md)
   reads one as the text it is without the selector, so
-  `U+1F600 U+2605 U+FE0F` is no more emoji-only than `U+1F600 U+2605`.
-  Rare and systematic, the shape of 0.6.0’s invalid flags: 2 tokens in
-  all of OASST2, none in the bundled sample.
+  `U+1F600 U+2605 U+FE0F` is no more emoji-only than `U+1F600 U+2605`;
+  `emoji_incongruity(where = "final")` reads it the same way, and finds
+  no final emoji in a text that ends in one. Rare and systematic, the
+  shape of 0.6.0’s invalid flags: 2 tokens in all of OASST2, none in the
+  bundled sample.
 - **Fewer: a request for the text form is honoured.** `U+FE0E` after a
   glyph asks for its text presentation, a sequence Unicode defines for
   371 bases. 0.6.0 counted it as an emoji anyway for the 152 bases whose
@@ -416,9 +418,9 @@ links to.
 - **The test suite fits CRAN’s clock.** CRAN’s x86_64 flavours spent 219
   to 237 s of CPU on 0.6.0’s tests, and one of them 680 s on the whole
   check. Run as CRAN runs it, on byte-compiled installs, the suite now
-  takes a median 58.4 s of CPU on one core of an AMD server against
-  155.4 s for 0.6.0’s: 2.65 times less (95% CI 2.64 to 2.68) over 12
-  paired, interleaved runs of the two, and 2.44 times in the worst pair
+  takes a median 56.6 s of CPU on one core of an AMD server against
+  153.8 s for 0.6.0’s: 2.72 times less (95% CI 2.70 to 2.73) over 12
+  paired, interleaved runs of the two, and 2.69 times in the worst pair
   (Wilcoxon signed-rank p \< 0.001). The 49 exhaustive tests that cost
   most of the time (every catalogue spelling, every verb, hundreds of
   random strings) stand down on CRAN through `skip_sweep()`, and each
