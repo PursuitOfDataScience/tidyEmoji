@@ -97,9 +97,17 @@ more. `emoji_summary()` gains `n_unlisted`, beside `n_orphan_components` and
   alone by the verbs that rewrite text, where 0.6.0's `"strip"` removed the
   star and left a stray selector behind. Under `"any"` it counts, with the
   selector inside it, so `"strip"` removes all of it and `"name"` names it.
-  Every lookup now sets `U+FE0E` aside as it does `U+FE0F`, so the
-  text-style star is named and scored like the emoji one, and
-  `emoji_identical()` and `as_emoji_canonical()` treat the two as one emoji.
+  So do the 195 text-default bases that only `"any"` counts, the heart and
+  the smiling face among them, whose selector 0.6.0 also left outside: a
+  heart asking for its text form is now as emoji-only to `emoji_ratio()` as
+  a watch asking for its own. Every lookup now sets `U+FE0E` aside as it
+  does `U+FE0F`, so the text-style star is named and scored like the emoji
+  one, and `emoji_identical()` and `as_emoji_canonical()` treat the two as
+  one emoji. A selector still belongs to the glyph before it: a joined
+  sequence missing a selector, which the repair of 0.4.0 grows over its
+  joiners, stops short of the one before it, so a text-style fountain
+  written straight before such a transgender flag keeps its request when
+  `emoji_to_text()` names the flag.
 * **More: a zero-width-joiner sequence Unicode does not recommend counts as
   its parts.** Adult, girl and boy joined (`U+1F9D1 U+200D U+1F467 U+200D
   U+1F466`) is no recommended family. 0.6.0 counted it as one emoji with no

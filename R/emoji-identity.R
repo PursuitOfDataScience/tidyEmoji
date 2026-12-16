@@ -614,6 +614,33 @@ emoji_gender <- function(data, text, presentation = "emoji") {
 }
 
 
+# Under tone = "default", the spans of the occurrences whose tone goes, each
+# grown over a U+FE0E standing straight after it when the bare base is one
+# Unicode defines a text sequence for. A selector after a tone means nothing,
+# but after the bare base it asks for the text form: the backhand index
+# pointing left in light tone, then a stray U+FE0E (U+1F448 U+1F3FB U+FE0E),
+# came out as the text-style hand, which no verb counts under the default
+# presentation, so the copy held one emoji fewer than the text it was made
+# from. Swapping a grown span for the base deletes the selector with the tone.
+.emoji_retone_vs15 <- function(m, s, swap, base) {
+  if (!any(swap) || !grepl(.emoji_vs15, s, fixed = TRUE)) return(m)
+  cps <- suppressWarnings(utf8ToInt(s))
+  if (anyNA(cps)) return(m)
+  n <- nrow(m)
+  nxt <- m[, "end"] + 1L
+  # the selector must stand outside every span, before the next one
+  room <- nxt <= length(cps) & c(nxt[-n] < m[-1L, "start"], TRUE)
+  one <- vapply(base, function(b) {
+    c <- if (is.na(b)) integer(0) else utf8ToInt(b)
+    if (length(c) == 1L) c else NA_integer_
+  }, integer(1), USE.NAMES = FALSE)
+  take <- swap & room & cps[pmin(nxt, length(cps))] == 0xFE0EL &
+    one %in% .emoji_text_style_bases
+  m[take, "end"] <- m[take, "end"] + 1L
+  m
+}
+
+
 #' Rewrite every skin tone in a text column to one tone
 #'
 #' `emoji_retone()` rewrites the text so that every emoji that can carry a
@@ -639,9 +666,10 @@ emoji_gender <- function(data, text, presentation = "emoji") {
 #' there is none, the occurrence is left as it was and counted in
 #' `.emoji_n_unretonable`; on the Emoji 18.0 catalogue that never happens. A
 #' swatch standing alone is left alone, and so is every emoji that cannot
-#' take a tone, with one exception under `"default"`: a swatch written
-#' straight after an emoji whose tone is taken out would join the bare emoji
-#' as its tone, so it goes too, and the result carries no tone. The column
+#' take a tone, with one exception under `"default"`, for what is written
+#' straight after an emoji whose tone is taken out: a swatch there would join
+#' the bare emoji as its tone, and a `U+FE0E` would ask for its text form,
+#' so either goes too, and the result is the emoji with no tone. The column
 #' is rewritten in place, as [emoji_sanitize()] does.
 #'
 #' @inheritParams emoji_summary
@@ -694,6 +722,7 @@ emoji_retone <- function(data, text, tone = "default",
     unretonable[[i]] <- sum(mod & !already & is.na(target))
     if (any(swap)) {
       rpl <- ifelse(swap, target, NA_character_)
+      if (tone == "default") m <- .emoji_retone_vs15(m, v[[i]], swap, target)
       rewritten[[i]] <- .emoji_replace_in_order(v[[i]], m, g, rpl)
       touched <- c(touched, i)
     }
@@ -719,6 +748,7 @@ emoji_retone <- function(data, text, tone = "default",
       w <- .emoji_identity_lookup(g)
       swap <- w$modifiable %in% TRUE & !w$tone %in% "default" & !is.na(w$base)
       if (!any(swap)) next
+      m <- .emoji_retone_vs15(m, rewritten[[i]], swap, w$base)
       rewritten[[i]] <- .emoji_replace_in_order(
         rewritten[[i]], m, g, ifelse(swap, w$base, NA_character_))
       still <- c(still, i)

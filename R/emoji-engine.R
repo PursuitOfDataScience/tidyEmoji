@@ -817,6 +817,14 @@ emoji_sentiment_map <- function() {
       if (lo_p <= a - 1L) {
         best <- a
         for (p in (a - 1L):lo_p) {
+          # A selector belongs to the code point before it, so no span starts
+          # on one. The key sets selectors aside, and since it sets U+FE0E
+          # aside too (0.7.0) a text-style fountain written before a
+          # transgender flag missing its first selector (U+26F2 U+FE0E
+          # U+1F3F3 U+200D U+26A7 U+FE0F) lost its U+FE0E to the flag:
+          # emoji_to_text() deleted the request with the flag, and the bare
+          # fountain it left read as an emoji on the next pass.
+          if (cps[p] %in% c(.emoji_vs15, .emoji_vs16)) next
           if (emoji_key(substring(s, p, b)) %in% keys) best <- p
         }
         a <- best
@@ -1066,7 +1074,9 @@ emoji_sentiment_map <- function() {
 #   text-presentation glyph, kind 2, with its U+FE0E inside the span. That is
 #   the 152 emoji-default bases (a watch, a star, the zodiac signs) and the
 #   nine text-default ones the detector reads bare because they take a skin
-#   tone (index pointing up, victory hand and seven more).
+#   tone (index pointing up, victory hand and seven more). The other
+#   text-default bases are found only under "any", by the spellings below,
+#   and hold a U+FE0E after them the same way.
 .emoji_spans <- function(x, presentation = "emoji") {
   x <- as.character(x)
   x[is.na(x)] <- ""
@@ -1160,6 +1170,22 @@ emoji_sentiment_map <- function() {
       hit <- stringi::stri_locate_all_regex(s, trx$rx,
                                             omit_no_match = TRUE)[[1L]]
       if (!nrow(hit)) next
+      # D10 for the text-default bases the detector does not read bare: a
+      # heart followed by U+FE0E holds its selector too, as the 161 above
+      # do. Left outside, "strip" kept a stray U+FE0E and emoji_ratio()
+      # called U+2764 U+FE0E text where U+231A U+FE0E was emoji-only. Read
+      # on the blanked string, so a selector inside another span is no
+      # candidate.
+      if (grepl(.emoji_vs15, s, fixed = TRUE)) {
+        cps <- suppressWarnings(utf8ToInt(s))
+        if (!anyNA(cps)) {
+          nxt <- hit[, "end"] + 1L
+          own <- hit[, "end"] == hit[, "start"] & nxt <= length(cps) &
+            cps[pmin(nxt, length(cps))] == 0xFE0EL &
+            cps[hit[, "start"]] %in% res$text_style
+          hit[own, "end"] <- hit[own, "end"] + 1L
+        }
+      }
       k <- c(kinds[[i]] %||% rep(1L, nrow(m)), rep(2L, nrow(hit)))
       both <- rbind(m, hit)
       o <- order(both[, "start"], method = "radix")

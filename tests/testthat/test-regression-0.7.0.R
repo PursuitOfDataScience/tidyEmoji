@@ -936,11 +936,13 @@ check_d10_bases <- function(stride = 1L) {
   expect_setequal(bases[bare_counted & !emoji_default], nine)
   expect_true(all(bare_counted[emoji_default]))
   if (stride == 1L) expect_identical(sum(bare_counted), 161L)
-  # under "any" each of those 161 is a text glyph with its selector inside
+  # under "any" every one it counts is a text glyph with its selector inside:
+  # the 161 the detector reads bare, and the text-default ones it finds by
+  # their spellings, whose selector 0.7.0 first left outside
   sp <- tidyEmoji:::.emoji_spans(x, "any")
   held <- vapply(sp$locs, function(m) nrow(m) == 1L && m[1L, "end"] == 2L,
                  logical(1))
-  expect_identical(held, bare_counted)
+  expect_identical(held, under_any)
   expect_true(all(vapply(sp$kinds[held], identical, logical(1), 2L)))
   # and emoji_coverage() reports them as it reports a bare heart
   cv <- emoji_coverage(tibble::tibble(text = x[bare_counted]), text)
@@ -2335,4 +2337,82 @@ test_that("a text ending in an unlisted symbol does not end in an emoji (D6)", {
   expect_identical(fin$.emoji_n_scored, c(NA, NA, 1L, 1L))
   expect_identical(lengths(tidyEmoji:::.emoji_final_glyphs(d$text)),
                    c(0L, 0L, 1L, 1L))
+})
+
+test_that("a text-default glyph asking for its text form holds its selector (D10)", {
+  # U+FE0E after a heart asks for its text form, as it does after a watch.
+  # Under "any" both count, and ?tidyEmoji promises the selector inside the
+  # span. 0.7.0 before this held it only for the 161 bases the detector
+  # reads bare, so "strip" left the heart's selector behind and a heart
+  # alone was not emoji-only where a watch was.
+  frame <- function(g) c(g, paste("I", g, "R"), paste("great", g),
+                         paste0(g, g))
+  watch <- frame(cp(0x231A, 0xFE0E))
+  w <- data.frame(text = watch)
+  for (x in list(frame(cp(0x2764, 0xFE0E)), frame(cp(0x263A, 0xFE0E)))) {
+    d <- data.frame(text = x)
+    for (p in c("strip", "placeholder")) {
+      expect_identical(
+        emoji_sanitize(d, text, policy = p, presentation = "any")$text,
+        emoji_sanitize(w, text, policy = p, presentation = "any")$text,
+        info = p)
+    }
+    expect_identical(emoji_ratio(d, text, presentation = "any")[-1],
+                     emoji_ratio(w, text, presentation = "any")[-1])
+    expect_identical(lengths(tidyEmoji:::.emoji_final_glyphs(x, "any")),
+                     lengths(tidyEmoji:::.emoji_final_glyphs(watch, "any")))
+    # by default neither is an emoji, and both are left as they are
+    expect_identical(emoji_sanitize(d, text, policy = "strip")$text, x)
+    expect_identical(emoji_sanitize(w, text, policy = "strip")$text, watch)
+  }
+  named <- emoji_to_text(data.frame(text = frame(cp(0x2764, 0xFE0E))), text,
+                         presentation = "any")$text
+  expect_false(any(grepl(cp(0xFE0E), named, fixed = TRUE)))
+  expect_identical(named[1:3], c("red heart", "I red heart R",
+                                 "great red heart"))
+})
+
+test_that("a joined sequence never takes the selector before it", {
+  # A text-style fountain, then a transgender flag missing its first
+  # selector, which only the joiner repair's third rule finds. Grown
+  # leftwards while its key stayed catalogued, and the key sets U+FE0E
+  # aside, the flag's span took the fountain's U+FE0E.
+  flag <- cp(0x1F3F3, 0x200D, 0x26A7, 0xFE0F)
+  x <- c(paste0(cp(0x26F2, 0xFE0E), flag), paste0("a", cp(0xFE0F), flag),
+         paste0(cp(0x26F2, 0xFE0E), " ", flag))
+  m <- tidyEmoji:::.emoji_locations(x)
+  expect_identical(lapply(m, function(z) unname(z[, "start"])),
+                   list(3L, 3L, 4L))
+  d <- data.frame(text = x)
+  # 0.7.0 before this: "transgender flag" took the U+FE0E with it, and a
+  # second pass named the bare fountain it left behind
+  once <- emoji_to_text(d, text)
+  expect_identical(once$text[[1L]],
+                   paste0(cp(0x26F2, 0xFE0E), "transgender flag"))
+  expect_identical(emoji_to_text(once, text)$text, once$text)
+  expect_identical(emoji_sanitize(d, text, policy = "strip")$text[[1L]],
+                   cp(0x26F2, 0xFE0E))
+})
+
+test_that("emoji_retone() to default leaves no text-style request behind", {
+  # the backhand index pointing left in light tone, then a stray U+FE0E: a
+  # selector after a tone means nothing, after the bare hand it asks for
+  # the text form, which the default presentation does not count
+  hand <- cp(0x1F448, 0x1F3FB)
+  d <- data.frame(text = c(paste0(hand, cp(0xFE0E), "x"),
+                           paste0(hand, cp(0x1F3FB, 0xFE0E)),
+                           paste0(hand, " ", cp(0xFE0E)),
+                           paste0(cp(0x261D, 0x1F3FB), cp(0xFE0E))))
+  r <- emoji_retone(d, text)
+  # 0.7.0 before this: U+1F448 U+FE0E "x", one emoji fewer than the input
+  expect_identical(r$text, c(paste0(cp(0x1F448), "x"), cp(0x1F448),
+                             paste0(cp(0x1F448), " ", cp(0xFE0E)),
+                             cp(0x261D, 0xFE0F, 0xFE0E)))
+  expect_identical(emoji_density(r, text)$.emoji_n,
+                   emoji_density(d, text)$.emoji_n)
+  expect_identical(emoji_skin_tone(r, text)$.emoji_n_modified, rep(0L, 4L))
+  # every other tone keeps a tone between the hand and the selector
+  dark <- emoji_retone(d, text, tone = "dark")
+  expect_identical(emoji_density(dark, text)$.emoji_n,
+                   emoji_density(d, text)$.emoji_n)
 })
