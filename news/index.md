@@ -111,13 +111,24 @@ so the difference can be explained from the output.
   `U+2764` is: not counted, and left alone by the verbs that rewrite
   text, where 0.6.0’s `"strip"` removed the star and left a stray
   selector behind. Under `"any"` it counts, with the selector inside it,
-  so `"strip"` removes all of it and `"name"` names it. Every lookup now
-  sets `U+FE0E` aside as it does `U+FE0F`, so the text-style star is
-  named and scored like the emoji one, and
+  so `"strip"` removes all of it and `"name"` names it. So do the 195
+  text-default bases that only `"any"` counts, the heart and the smiling
+  face among them, whose selector 0.6.0 also left outside: a heart
+  asking for its text form is now as emoji-only to
+  [`emoji_ratio()`](https://pursuitofdatascience.github.io/tidyEmoji/reference/emoji_ratio.md)
+  as a watch asking for its own. Every lookup now sets `U+FE0E` aside as
+  it does `U+FE0F`, so the text-style star is named and scored like the
+  emoji one, and
   [`emoji_identical()`](https://pursuitofdatascience.github.io/tidyEmoji/reference/emoji_identical.md)
   and
   [`as_emoji_canonical()`](https://pursuitofdatascience.github.io/tidyEmoji/reference/as_emoji_canonical.md)
-  treat the two as one emoji.
+  treat the two as one emoji. A selector still belongs to the glyph
+  before it: a joined sequence missing a selector, which the repair of
+  0.4.0 grows over its joiners, stops short of the one before it, so a
+  text-style fountain written straight before such a transgender flag
+  keeps its request when
+  [`emoji_to_text()`](https://pursuitofdatascience.github.io/tidyEmoji/reference/emoji_to_text.md)
+  names the flag.
 - **More: a zero-width-joiner sequence Unicode does not recommend counts
   as its parts.** Adult, girl and boy joined
   (`U+1F9D1 U+200D U+1F467 U+200D U+1F466`) is no recommended family.
