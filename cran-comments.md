@@ -79,9 +79,9 @@ names two correctly spelt words of DESCRIPTION (below). November's
 days-since-update NOTE has aged out. The rest of what this host reports is
 the host: no `qpdf` (a WARNING), no HTML Tidy, an unverifiable system clock,
 and on R 4.1.0 alone four DOIs its URL check cannot follow (below). Each
-local run is of the 0.7.0 tarball built from commit 01c9578, with
-`NOT_CRAN` unset and the remote incoming checks on; the commit after it,
-2c3eb11, changes only `.github/`, which the tarball does not carry.
+local run is of the 0.7.0 tarball built from commit 047efcd, with
+`NOT_CRAN` unset and the remote incoming checks on; the commit after it
+changes only this file, which the tarball does not carry.
 
 * **R 4.4.1 on Linux** (x86_64, an AMD EPYC 7702): Status 1 WARNING, 2
   NOTEs, all three this host's: `qpdf`, the clock and HTML Tidy. Tests: 0
@@ -105,10 +105,10 @@ local run is of the 0.7.0 tarball built from commit 01c9578, with
   so the check runs without four of its Suggests as some CRAN flavours do:
   Status 1 NOTE, HTML Tidy. Tests: 0 failures, 67 skipped, the 66 and one
   that needs `ISOcodes`.
-* **GitHub Actions, commit 01c9578**: all 13 jobs pass. The ten that check
+* **GitHub Actions, commit 047efcd**: all 13 jobs pass. The ten that check
   with `NOT_CRAN` set report Status OK, and so do the three `cran-mode`
   jobs (Windows R-devel 2026-12-15 r91103 and R 4.6.2, macOS R 4.6.2),
-  with no NOTE. The `cran-budget` job timed the CRAN-mode suite at 38.7 s,
+  with no NOTE. The `cran-budget` job timed the CRAN-mode suite at 54.5 s,
   under its 82.5 s ceiling, with no block over a second.
 * **URLs**: every URL in DESCRIPTION, the help pages, the vignettes and
   CITATION answered on 2026-12-16, checked with urlchecker 2.0.0, which
@@ -258,29 +258,28 @@ attributed:
 0.6.0's tests took 219 to 237 s of CPU on CRAN's x86_64 flavours, and the
 whole check 680 s on r-release-macos-x86_64. 0.7.0 holds the suite to a
 budget. Run as CRAN runs it, on byte-compiled installs on one core of an AMD
-EPYC 7702 on Linux, the 0.7.0 suite takes a median 56.6 s of CPU (56.4
-to 57.0 s) where 0.6.0's, from its CRAN tarball, takes 153.8 s: 2.72 times
-less, 95% CI 2.70 to 2.73, over 12 paired, interleaved runs of the two on
-2026-12-16 with a warm-up pair discarded, and 2.69 times in the worst pair
+EPYC 7702 on Linux, the 0.7.0 suite takes a median 55.6 s of CPU (55.3
+to 57.9 s) where 0.6.0's, from its CRAN tarball, takes 150.1 s: 2.69 times
+less, 95% CI 2.69 to 2.71, over 12 paired, interleaved runs of the two on
+2026-12-16 with a warm-up pair discarded, and 2.59 times in the worst pair
 (Wilcoxon signed-rank p = 0.00049). That is the suite of this submission,
-the regression tests of both pre-submission reviews included; the same
-design gave 58.4 s (2.65 times) on 2026-11-09 and 55.0 s (2.83 times) on
-2026-11-08, on other nodes and before some of those tests. No test block
-takes a second. A
-`cran-budget` job in CI fails over 82.5 s, 1.5 times the median of five
-runs of it at the release commit (52.7, 55.0, 55.0, 56.7 and 57.2 s elapsed
-on GitHub's ubuntu-latest), or over 1 s for any one block. The exhaustive
-tests run in CI on every push and stand down on CRAN through
-`skip_sweep()`, each with a sampled twin that does run there (the skip
-inventory above).
+the regression tests of every pre-submission review included; the same
+design gave 56.6 s (2.72 times) earlier on 2026-12-16, 58.4 s (2.65 times)
+on 2026-11-09 and 55.0 s (2.83 times) on 2026-11-08, on other nodes and
+before some of those tests. No test block takes a second. A `cran-budget`
+job in CI fails over 82.5 s, 1.5 times the median of five runs of it at
+the release commit (52.7, 55.0, 55.0, 56.7 and 57.2 s elapsed on GitHub's
+ubuntu-latest), or over 1 s for any one block. The exhaustive tests run in
+CI on every push and stand down on CRAN through `skip_sweep()`, each with a
+sampled twin that does run there (the skip inventory above).
 
 Windows and macOS, in CRAN mode: the `cran-mode` job runs
 `R CMD check --as-cran` with `NOT_CRAN` unset on GitHub's runners, as
-win-builder and the macOS builder do. On commit 01c9578 the tests took 87 s
-on windows-latest with R-devel (2026-12-15 r91103), 71 s with R 4.6.2 and
-78 s on macos-latest (arm64, R 4.6.2); the vignettes 20, 17 and 24 s; the
-whole check 238, 204 and 239 s, of which the incoming feasibility check,
-reaching CRAN over the network, took 32, 36 and 42 s; with 0 failures and
+win-builder and the macOS builder do. On commit 047efcd the tests took 72 s
+on windows-latest with R-devel (2026-12-15 r91103), 84 s with R 4.6.2 and
+53 s on macos-latest (arm64, R 4.6.2); the vignettes 17, 20 and 19 s; the
+whole check 186, 213 and 166 s, of which the incoming feasibility check,
+reaching CRAN over the network, took 14, 18 and 16 s; with 0 failures and
 69, 69 and 71 tests skipped. CRAN's own check times for 0.6.0, read on
 2026-12-16, are 473 s on r-devel-windows-x86_64, 476 s on
 r-release-windows-x86_64 and 584 s on r-oldrel-windows-x86_64, 116 s on
@@ -296,14 +295,14 @@ for 0.6.0 on the same flavour. win-builder checked the same tarball on
 under CRAN's Windows figures above. Each gave one NOTE, from the incoming
 feasibility check: the days since the last update, and the four words of
 DESCRIPTION discussed under the check results. Since that tarball the
-package has changed by that wording and by the repairs of two
-pre-submission reviews, of 2026-11-09 and 2026-12-16, and the `cran-mode`
+package has changed by that wording and by the repairs of the
+pre-submission reviews of 2026-11-09 and 2026-12-16, and the `cran-mode`
 jobs have checked every commit in between, the final one included.
 
 ## Downstream dependencies
 
 There are no reverse dependencies. Verified against a live CRAN index
-(25,903 packages on 2026-12-16, which list tidyEmoji at 0.6.0) with
+(25,904 packages on 2026-12-16, which list tidyEmoji at 0.6.0) with
 `tools::package_dependencies("tidyEmoji", db = available.packages(),
 reverse = TRUE, which = c("Depends", "Imports", "LinkingTo", "Suggests",
 "Enhances"))`, which returns none. Re-run this against a live index before
