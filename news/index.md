@@ -429,9 +429,9 @@ links to.
 - **The test suite fits CRAN’s clock.** CRAN’s x86_64 flavours spent 219
   to 237 s of CPU on 0.6.0’s tests, and one of them 680 s on the whole
   check. Run as CRAN runs it, on byte-compiled installs, the suite now
-  takes a median 56.6 s of CPU on one core of an AMD server against
-  153.8 s for 0.6.0’s: 2.72 times less (95% CI 2.70 to 2.73) over 12
-  paired, interleaved runs of the two, and 2.69 times in the worst pair
+  takes a median 55.6 s of CPU on one core of an AMD server against
+  150.1 s for 0.6.0’s: 2.69 times less (95% CI 2.69 to 2.71) over 12
+  paired, interleaved runs of the two, and 2.59 times in the worst pair
   (Wilcoxon signed-rank p \< 0.001). The 49 exhaustive tests that cost
   most of the time (every catalogue spelling, every verb, hundreds of
   random strings) stand down on CRAN through `skip_sweep()`, and each
