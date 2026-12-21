@@ -363,7 +363,7 @@ against the catalogue that performed it.
 emoji_provenance() %>% glimpse()
 #> Rows: 1
 #> Columns: 10
-#> $ tidyEmoji          <chr> "0.7.0"
+#> $ tidyEmoji          <chr> "0.8.0"
 #> $ emoji_pkg          <chr> "16.0.0"
 #> $ unicode_emoji      <chr> "18.0"
 #> $ unicode_emoji_date <date> 2026-04-30
