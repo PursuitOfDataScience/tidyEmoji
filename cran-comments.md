@@ -1,49 +1,21 @@
 ## Submission notes
 
-This is a **feature release**. The current CRAN version is 0.6.0, published
-on 2026-11-05. Its check page reported OK on all 13 flavours when read on
-2026-12-16, so nothing there asks for an early fix, and this submission
-waits out the interval CRAN asks between updates of an established package.
-NEWS.md gives every change with a worked example.
+*Skeleton for the next submission, opened 2026-12-21 after 0.7.0 was
+published on CRAN (2026-12-18). Fill in the TODO sections before submitting;
+everything else is carried forward because the test suite derives it and will
+fail if it goes stale. The 0.7.0 text is in git history
+(`git show v0.7.0:cran-comments.md`) if a paragraph is worth reusing.*
 
-* **Eight new exported functions**: `emoji_hidden()`, which finds, measures
-  and decodes hidden payloads; `emoji_decompose()`, `emoji_skin_tone()`,
-  `emoji_gender()` and `emoji_retone()`, which read what a glyph depicts and
-  never infer anything about the person writing it; and `emoji_runs()`,
-  `emoji_features()` and `emoji_a11y_check()`, for runs of emoji, the cues
-  around each one and the facts behind their accessibility.
-* **Results users can observe changing**: `emoji_sanitize()` and
-  `emoji_to_text()` remove hidden payloads (variation selectors and tag
-  characters that carry no visible meaning) by default, and
-  `hidden = "keep"` restores 0.6.0's output; the catalogue now decides
-  three detection questions, so a symbol with a stray `U+FE0F` counts only
-  if it is listed, a `U+FE0E` asking for the text form is honoured, and a
-  zero-width-joiner sequence Unicode does not recommend counts as its
-  parts. Counts can therefore move in both directions, and
-  `emoji_summary()` reports each change. The verbs also now work without
-  `library(tidyEmoji)`: package code read its bundled datasets by bare
-  name, which only an attached package resolves.
-* **Lifecycle**: `emoji_tweets()` and `top_n_emojis(duplicated_unicode = )`
-  are defunct, as 0.6.0's deprecation warnings announced.
-* **Dependencies**: `emoji` moves from Imports to Suggests. The package
-  bundles an attributed snapshot of the frozen data and regex of `emoji`
-  16.0.0 (MIT) instead of importing it. `readr` leaves Suggests, and
-  `ISOcodes` and `jsonlite` join it. The declared floors are unchanged.
-* **Bundled data and licence**: the example corpus
-  `inst/extdata/ata_tweets.csv`, which had no recorded source or licence,
-  is replaced by `oasst_messages` and `oasst_reactions`, a screened sample
-  of OpenAssistant Conversations (Apache License 2.0); `R/sysdata.rda`
-  adds the `emoji` snapshot, the CLDR 49 keywords, the shortcodes of
-  emojibase 18.0.0 and Unicode's standardized variation sequences. Each
-  source and its notice are under *Bundled data and licence* below, and
-  this submission adds the authors of the two bundled lexicons to
-  `Authors@R` as copyright holders. The package's own licence is
-  unchanged.
-* **Check time**: 0.6.0's tests took 219 to 237 s of CPU on CRAN's x86_64
-  flavours; 0.7.0 holds them to a budget, measured under *Check time*
-  below, Windows and macOS included.
-* **The last review**: 0.6.0 was accepted as first submitted, so there is
-  no reviewer request to answer.
+**TODO before submitting.** In this order:
+
+* What kind of release this is, and the previous CRAN version with its
+  publication date.
+* The new verbs and the behaviour changes a user could notice, each in one
+  sentence, pointing at NEWS.md for the detail.
+* Whether dependencies, bundled data or the licence changed.
+* The check times against 0.7.0's and CRAN's, Windows and macOS included,
+  under *Check time* below.
+* Anything a CRAN reviewer flagged last time, and how it was addressed.
 
 ## Test environments
 
@@ -70,64 +42,22 @@ run that has happened for this version.*
 
 ## R CMD check results
 
-The package's own result is the same everywhere: **0 errors, 0 warnings and
-no NOTE of its own**. Each check run as CRAN runs it, short of CRAN's spell
-check of DESCRIPTION, reports Status OK: the three `cran-mode` jobs on
-GitHub Actions (Windows R-devel and R 4.6.2, macOS R 4.6.2). Where that
-spell check runs, on CRAN and win-builder, the incoming feasibility check
-names two correctly spelt words of DESCRIPTION (below). November's
-days-since-update NOTE has aged out. The rest of what this host reports is
-the host: no `qpdf` (a WARNING), no HTML Tidy, an unverifiable system clock,
-and on R 4.1.0 alone four DOIs its URL check cannot follow (below). Each
-local run is of the 0.7.0 tarball built from commit 047efcd, with
-`NOT_CRAN` unset and the remote incoming checks on; the commit after it
-changes only this file, which the tarball does not carry.
-
-* **R 4.4.1 on Linux** (x86_64, an AMD EPYC 7702): Status 1 WARNING, 2
-  NOTEs, all three this host's: `qpdf`, the clock and HTML Tidy. Tests: 0
-  failures, 66 skipped (see the skip inventory). The PDF reference manual
-  builds, which only this local run checks.
-* **The same under `LC_ALL=C`**: the same result. Tests: 0 failures, 68
-  skipped, the 66 above and two that read the session's encoding and stand
-  down outside UTF-8: a glyph as a column name, and the fold compared with
-  `tolower()`.
-* **R 4.1.0**, the declared minimum: Status 1 WARNING, 3 NOTEs: `qpdf`, the
-  clock, `spelling` and `emoji` not installed in that library (which
-  `_R_CHECK_FORCE_SUGGESTS_=false` lets through), and the incoming NOTE,
-  which lists four ACM DOIs on `?emoji_skin_tone`, `?emoji_a11y_check` and
-  `?emoji_retone` as 403 Forbidden. R 4.1's URL check follows a DOI to the
-  publisher, and dl.acm.org refuses automated requests. All four DOIs are
-  registered (the doi.org handle API answers `responseCode: 1` for each),
-  and R 4.4.1, R 4.6.0 and the `cran-mode` jobs, which ask that API, report
-  no URL at all. Tests: 0 failures, 68 skipped, the 66 and two that need
-  `emoji`.
-* **R 4.6.0**, with `forcats`, `igraph`, `ISOcodes` and `spelling` absent,
-  so the check runs without four of its Suggests as some CRAN flavours do:
-  Status 1 NOTE, HTML Tidy. Tests: 0 failures, 67 skipped, the 66 and one
-  that needs `ISOcodes`.
-* **GitHub Actions, commit 047efcd**: all 13 jobs pass. The ten that check
-  with `NOT_CRAN` set report Status OK, and so do the three `cran-mode`
-  jobs (Windows R-devel 2026-12-15 r91103 and R 4.6.2, macOS R 4.6.2),
-  with no NOTE. The `cran-budget` job timed the CRAN-mode suite at 54.5 s,
-  under its 82.5 s ceiling, with no block over a second.
-* **URLs**: every URL in DESCRIPTION, the help pages, the vignettes and
-  CITATION answered on 2026-12-16, checked with urlchecker 2.0.0, which
-  sends CRAN's user agent and ignores the status codes CRAN ignores.
+**TODO: fill in from an actual run.** Report per environment rather than as one
+headline, and separate the package's own results from this host's artefacts.
+The ones that recur on our machine, and are not the package, are: no `qpdf`,
+no HTML Tidy, an unverifiable system clock, and on R 4.1.0 alone four ACM DOIs
+its URL check reports as 403 (R 4.1 follows a DOI to dl.acm.org, which refuses
+automated requests; newer R asks the doi.org handle API and reports none). The
+PDF reference manual is only built locally, so the local run is the one that
+covers it: do not skip it.
 
 * **Spelling**: `spelling::spell_check_package()` reports 0 unknown words
   across the help pages, the four vignettes, README.md and NEWS.md, with the
   270 entries in `inst/WORDLIST`.
-* **The incoming spell check of DESCRIPTION**: win-builder's NOTE named four
-  words its aspell check did not know: CLDR, Kopf, OpenAssistant and
-  shortcodes. That check runs only where `_R_CHECK_CRAN_INCOMING_USE_ASPELL_`
-  is set, as on CRAN and win-builder, so neither our runs nor the `cran-mode`
-  job raised it. DESCRIPTION now spells out CLDR (the Unicode Common Locale
-  Data Repository) and quotes 'OpenAssistant' as the project's name. The two
-  words left are spelt correctly: Kopf is the first author of the OASST2
-  paper, and shortcodes is the usual name for codes such as `:smile:`. The
-  same check, run here with R's own function and the GNU aspell English
-  dictionaries on 2026-12-16, reports those two and nothing else on the
-  current DESCRIPTION.
+* **The incoming spell check of DESCRIPTION** runs only where
+  `_R_CHECK_CRAN_INCOMING_USE_ASPELL_` is set, as on CRAN and win-builder.
+  For 0.7.0 it named two correctly spelt words: Kopf, the first author of the
+  OASST2 paper, and shortcodes, the usual name for codes such as `:smile:`.
 
 ## The skip inventory
 
@@ -174,7 +104,7 @@ is a test that might fail.
   stands down by name until the verb exists rather than failing. Eight that
   used to live there have landed: six in 0.6.0, now in
   `test-regression-0.6.0.R`, and those for `emoji_skin_tone()` and
-  `emoji_runs()` in this release, now in `test-regression-0.7.0.R`.
+  `emoji_runs()` in 0.7.0, now in `test-regression-0.7.0.R`.
 
 Count this from the run rather than copying the number forward: it changes
 whenever a verb lands or a test is added.
@@ -228,8 +158,8 @@ the suite rather than copying them forward if the catalogue moves.
 
 ## Bundled data and licence
 
-The package bundles two lexicons and one catalogue, each documented and
-attributed:
+The package bundles two lexicons, one catalogue and one example corpus, each
+documented and attributed:
 
 * The Emoji Sentiment Ranking lexicon (Kralj Novak et al., 2015,
   <doi:10.1371/journal.pone.0144296>), released under CC BY-SA 4.0.
@@ -244,60 +174,27 @@ attributed:
   reproduced in full in `inst/LICENSE.note`. Since 0.7.0 the same licence
   covers the UCD's variation-sequence files and the CLDR 49 keywords that
   sit beside it.
-* New in 0.7.0: the example data `oasst_messages` and `oasst_reactions`, a
+* The example data `oasst_messages` and `oasst_reactions`, since 0.7.0, a
   screened sample of OpenAssistant Conversations (Kopf et al., 2023,
   <doi:10.48550/arXiv.2304.07327>) under the Apache License 2.0, whose text
-  is reproduced in `inst/LICENSE.note`; it replaces a corpus of posts with no
-  recorded licence. Also new: a snapshot of the frozen data of the `emoji`
-  package 16.0.0 (MIT), which moves from Imports to Suggests, and the
-  shortcodes of emojibase-data 18.0.0 (MIT). Each MIT notice is in
+  is reproduced in `inst/LICENSE.note`.
+* Beside the catalogue, since 0.7.0: a snapshot of the frozen data of the
+  `emoji` package 16.0.0 (MIT), which is in Suggests rather than Imports,
+  and the shortcodes of emojibase-data 18.0.0 (MIT). Each MIT notice is in
   `inst/LICENSE.note`, and each copyright holder is in `Authors@R`.
 
 ## Check time
 
-0.6.0's tests took 219 to 237 s of CPU on CRAN's x86_64 flavours, and the
-whole check 680 s on r-release-macos-x86_64. 0.7.0 holds the suite to a
-budget. Run as CRAN runs it, on byte-compiled installs on one core of an AMD
-EPYC 7702 on Linux, the 0.7.0 suite takes a median 55.6 s of CPU (55.3
-to 57.9 s) where 0.6.0's, from its CRAN tarball, takes 150.1 s: 2.69 times
-less, 95% CI 2.69 to 2.71, over 12 paired, interleaved runs of the two on
-2026-12-16 with a warm-up pair discarded, and 2.59 times in the worst pair
-(Wilcoxon signed-rank p = 0.00049). That is the suite of this submission,
-the regression tests of every pre-submission review included; the same
-design gave 56.6 s (2.72 times) earlier on 2026-12-16, 58.4 s (2.65 times)
-on 2026-11-09 and 55.0 s (2.83 times) on 2026-11-08, on other nodes and
-before some of those tests. No test block takes a second. A `cran-budget`
-job in CI fails over 82.5 s, 1.5 times the median of five runs of it at
-the release commit (52.7, 55.0, 55.0, 56.7 and 57.2 s elapsed on GitHub's
-ubuntu-latest), or over 1 s for any one block. The exhaustive tests run in
-CI on every push and stand down on CRAN through `skip_sweep()`, each with a
-sampled twin that does run there (the skip inventory above).
-
-Windows and macOS, in CRAN mode: the `cran-mode` job runs
-`R CMD check --as-cran` with `NOT_CRAN` unset on GitHub's runners, as
-win-builder and the macOS builder do. On commit 047efcd the tests took 72 s
-on windows-latest with R-devel (2026-12-15 r91103), 84 s with R 4.6.2 and
-53 s on macos-latest (arm64, R 4.6.2); the vignettes 17, 20 and 19 s; the
-whole check 186, 213 and 166 s, of which the incoming feasibility check,
-reaching CRAN over the network, took 14, 18 and 16 s; with 0 failures and
-69, 69 and 71 tests skipped. CRAN's own check times for 0.6.0, read on
-2026-12-16, are 473 s on r-devel-windows-x86_64, 476 s on
-r-release-windows-x86_64 and 584 s on r-oldrel-windows-x86_64, 116 s on
-r-release-macos-arm64 and 672 s on r-release-macos-x86_64. All three jobs
-report Status OK. The macOS builder checked the 6fbe954 tarball twice on
-2026-11-08. One run asked for R-release and one for R-devel, and it ran
-both on its r-release-macosx-arm64 setup (R 4.6.1 patched, macOS 26.6, an
-Apple M1): Status OK with no NOTE, the tests 28 s, the vignettes 14 and
-13 s, and the whole check 86 and 68 s of wall clock, against CRAN's 116 s
-for 0.6.0 on the same flavour. win-builder checked the same tarball on
-2026-11-07 with R-devel (2026-11-06 r90845) and R 4.6.2: the tests 79 and
-73 s, the vignettes 20 and 19 s, and the whole check 192 s on each, well
-under CRAN's Windows figures above. Each gave one NOTE, from the incoming
-feasibility check: the days since the last update, and the four words of
-DESCRIPTION discussed under the check results. Since that tarball the
-package has changed by that wording and by the repairs of the
-pre-submission reviews of 2026-11-09 and 2026-12-16, and the `cran-mode`
-jobs have checked every commit in between, the final one included.
+**TODO: re-measure on the release commit.** Since 0.7.0 the CRAN check time is
+a release criterion. Time the CRAN-mode suite against 0.7.0's CRAN tarball
+with the design 0.7.0 used (paired, interleaved runs on one core, a warm-up
+pair discarded, the median ratio with its 95% CI, the worst pair and a
+Wilcoxon signed-rank test), and give the `cran-mode` jobs' Windows and macOS
+times from the release commit's run. The figures to compare against: 0.7.0's
+suite took a median 55.6 s of CPU on one core of an AMD EPYC 7702 (12 pairs,
+2026-12-16); the `cran-budget` job fails over 82.5 s, or over 1 s for any one
+block; and CRAN's check page for 0.7.0, read before submitting, gives the
+times CRAN itself measured.
 
 ## Downstream dependencies
 

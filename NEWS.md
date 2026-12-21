@@ -1,3 +1,7 @@
+# tidyEmoji 0.8.0
+
+*In development. This section is filled in as the 0.8.0 work lands.*
+
 # tidyEmoji 0.7.0
 
 **What an emoji carries: who it depicts, what a screen reader says for it,
